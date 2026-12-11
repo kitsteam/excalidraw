@@ -13,6 +13,7 @@ COPY packages/element/package.json ./packages/element/
 COPY packages/math/package.json ./packages/math/
 COPY packages/fractional-indexing/package.json ./packages/fractional-indexing/
 COPY packages/laser-pointer/package.json ./packages/laser-pointer/
+COPY packages/utils/package.json ./packages/utils/
 
 # do not ignore optional dependencies:
 # Error: Cannot find module @rollup/rollup-linux-x64-gnu
