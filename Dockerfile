@@ -1,4 +1,4 @@
-FROM --platform=${BUILDPLATFORM} node:24.22.2@sha256:e7add2a490bb17d97b485b8641bd88455fff7839ade0f5eba493c3508124d413 AS build
+FROM --platform=${BUILDPLATFORM} node:24.22.3@sha256:49f7adaf9f1574bc45c20ea317139b39a59d7e758d0e93745e112fd85cb42623 AS build
 
 WORKDIR /node/app
 
@@ -53,7 +53,15 @@ RUN apt-get update \
  && jq -f .github/scripts/sbom/strip-emails.jq /tmp/excalidraw-app.cdx.json \
   > /node/app/excalidraw-app.cdx.json
 
-FROM --platform=${TARGETPLATFORM} nginx/nginx-unprivileged:1.30.7-alpine-slim@sha256:8432c57ac86f178741af2b89948bd9087cb9df1c415bc1ab4d23735c4f0e3e61 as production
+FROM --platform=${TARGETPLATFORM} nginx/nginx-unprivileged:1.30.9-alpine3.24-slim@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607 as production
+
+# The base image contains zlib and busybox versions with CVE-2026-4738 and
+# CVE-2026-140044. Alpine 3.24 publishes the fixed packages, so upgrade only
+# those. Remove a package from the list once the base image contains its fix.
+# The image runs as user 101 (nginx).
+USER root
+RUN apk upgrade --no-cache zlib busybox busybox-binsh ssl_client
+USER 101
 
 # nginx listens on NGINX_PORT (rendered from the template at container start).
 # Defaults to 8080, the port of the unprivileged nginx image.
