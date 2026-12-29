@@ -71,7 +71,7 @@ Hint: If you want to override things in comparison to your dev environment, just
 
 #### Service URLs
 
-The frontend finds the storage backend and the collab server in one of two ways, set in `.env.production`:
+The frontend finds the storage backend and the collab server in one of two ways. `.env.production` contains the defaults, override them in `.env.production.local`:
 
 - **Subdomains (default)**: `VITE_APP_HTTP_STORAGE_BACKEND_URL_PART_NAME` and `VITE_APP_HTTP_STORAGE_WS_URL_PART_NAME` replace `draw` in the hostname of the frontend. With the defaults, `draw.example.org` uses `draw-backend.example.org` and `draw-room.example.org`. A reverse proxy has to route the three hostnames to the containers. This mode does not work on plain `localhost`.
 - **Fixed URLs**: leave both variables empty to use the URLs below, for example to run the stack on `localhost` without a reverse proxy:
@@ -85,7 +85,13 @@ VITE_APP_BACKEND_V2_POST_URL=http://localhost:5011
 VITE_APP_WS_SERVER_URL=http://localhost:5012
 ```
 
-The build writes these values into the bundle, so rebuild the image after a change. Set them in `.env.production` itself: the image build does not read `.env.production.local`.
+The build writes these values into the bundle, so rebuild the image after a change. `docker-compose-prod.yml` passes only these variables and the two service ports to the build. Change any other `VITE_APP_*` variable in `.env.production` itself.
+
+`pnpm docker:prod:up` loads `.env.production.local`. With plain `docker compose`, pass the file yourself:
+
+```
+docker compose -f docker-compose-prod.yml --env-file .env --env-file .env.production.local up --build -d
+```
 
 ### README from upstream
 

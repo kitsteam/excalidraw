@@ -15,6 +15,14 @@ services:
       args:
         - VITE_APP_STORAGE_PORT=${VITE_APP_STORAGE_PORT:-5011}
         - VITE_APP_ROOM_PORT=${VITE_APP_ROOM_PORT:-5012}
+        # service URLs, passed only if set in .env, .env.production.local or the
+        # shell; the build uses .env.production for the others
+        - VITE_APP_HTTP_STORAGE_BACKEND_URL_PART_NAME
+        - VITE_APP_HTTP_STORAGE_WS_URL_PART_NAME
+        - VITE_APP_HTTP_STORAGE_BACKEND_URL
+        - VITE_APP_BACKEND_V2_GET_URL
+        - VITE_APP_BACKEND_V2_POST_URL
+        - VITE_APP_WS_SERVER_URL
     container_name: excalidraw
     restart: always
     ports:
